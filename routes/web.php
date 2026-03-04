@@ -5,6 +5,7 @@ use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\TransactionController;
 use App\Http\Controllers\ManagementController;
+use App\Http\Controllers\ReportController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -49,9 +50,21 @@ Route::middleware('auth')->group(function () {
     // Transaction routes
     Route::resource('transactions', TransactionController::class);
 
+    Route::post('/transactions/send-email', [TransactionController::class, 'sendTransaction'])
+    ->name('transactions.sendEmail');
+
+
     // SOA routes
     Route::get('/soa', [ManagementController::class, 'soaGeneration'])->name('soa.index');
+    // download individual SOA PDF
+    Route::get('/soa/{account}/download', [ManagementController::class, 'generateSOA'])->name('soa.download');
+    // email SOA for a single account
+    Route::get('/soa/{account}/email', [ManagementController::class, 'emailSOA'])->name('soa.email');
     Route::get('/soa/generate-all', [ManagementController::class, 'generateAllSOAs'])->name('soa.generateAll');
+
+    // Report routes
+    Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
+    Route::post('/reports/generate-pdf', [ReportController::class, 'generatePdf'])->name('reports.generatePdf');
 });
 
 require __DIR__.'/auth.php';

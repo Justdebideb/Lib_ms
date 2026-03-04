@@ -49,6 +49,11 @@ class StatementOfAccountMail extends Mailable
      */
     public function attachments(): array
     {
-        return [];
+        $pdf = \PDF::loadView('soa.pdf', ['account' => $this->account]);
+        
+        return [
+            \Illuminate\Mail\Mailables\Attachment::fromData(fn() => $pdf->output(), 'Statement_of_Account_' . $this->account->account_number . '.pdf')
+                ->withMime('application/pdf'),
+        ];
     }
 }
