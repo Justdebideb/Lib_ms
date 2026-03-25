@@ -13,24 +13,35 @@
 
         <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
+
+        <!-- Alpine.js for dropdown functionality -->
+        <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
     </head>
-    <body class="font-sans antialiased">
-        <div class="min-h-screen bg-gray-100 dark:bg-gray-900">
-            @include('layouts.navigation')
+    <body class="font-sans antialiased bg-gray-50">
+        <div class="min-h-screen flex">
+            <!-- Sidebar -->
+            @include('layouts.sidebar')
 
-            <!-- Page Heading -->
-            @isset($header)
-                <header class="bg-white dark:bg-gray-800 shadow">
-                    <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
-                        {{ $header }}
+            <!-- Main Content -->
+            <div class="flex-1 flex flex-col">
+                <!-- Top Navigation -->
+                @include('layouts.topnav')
+
+                <!-- Page Content -->
+                <main class="flex-1 overflow-y-auto">
+                    @isset($header)
+                        <header class="bg-white shadow-sm border-b border-gray-200">
+                            <div class="px-6 py-4">
+                                {{ $header }}
+                            </div>
+                        </header>
+                    @endisset
+
+                    <div class="p-6">
+                        {{ $slot }}
                     </div>
-                </header>
-            @endisset
-
-            <!-- Page Content -->
-            <main>
-                {{ $slot }}
-            </main>
+                </main>
+            </div>
         </div>
     </body>
 </html>

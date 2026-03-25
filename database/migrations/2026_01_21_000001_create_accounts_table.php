@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('accounts', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('customer_id')->constrained()->onDelete('cascade');
+            $table->foreignId('member_id')->constrained()->onDelete('cascade');
             $table->string('account_number')->unique();
             $table->decimal('principal_amount', 15, 2);
             $table->decimal('interest_rate', 5, 2); // percentage

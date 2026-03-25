@@ -1,15 +1,14 @@
 <?php
 
 use App\Http\Controllers\ProfileController;
-use App\Http\Controllers\CustomerController;
-use App\Http\Controllers\AccountController;
-use App\Http\Controllers\TransactionController;
-use App\Http\Controllers\ManagementController;
+use App\Http\Controllers\BooksController;
+use App\Http\Controllers\BorrowingsController;
+use App\Http\Controllers\MembersController;
 use App\Http\Controllers\ReportController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    return view('welcome');
+    return view('landing');
 });
 
 Route::get('/test', function () {
@@ -19,20 +18,22 @@ Route::get('/test', function () {
 });
 
 Route::get('/dashboard', function () {
-    $totalCustomers = \App\Models\Customer::count();
-    $totalAccounts = \App\Models\Account::count();
-    $activeAccounts = \App\Models\Account::where('status', 'active')->count();
-    $totalPrincipal = \App\Models\Account::sum('principal_amount');
-    $totalBalance = \App\Models\Account::sum('balance');
-    $recentTransactions = \App\Models\Transaction::with('account.customer')->latest()->take(5)->get();
+    $totalMembers = \App\Models\Member::count();
+    $totalBooks = \App\Models\Book::count();
+    $availableBooks = \App\Models\Book::where('status', 'available')->count();
+    $totalBorrowings = \App\Models\Borrowing::count();
+    $activeBorrowings = \App\Models\Borrowing::where('status', 'borrowed')->count();
+    $overdueBorrowings = \App\Models\Borrowing::where('status', 'overdue')->count();
+    $recentBorrowings = \App\Models\Borrowing::with('member', 'book')->latest()->take(5)->get();
 
     return view('dashboard', compact(
-        'totalCustomers',
-        'totalAccounts',
-        'activeAccounts',
-        'totalPrincipal',
-        'totalBalance',
-        'recentTransactions'
+        'totalMembers',
+        'totalBooks',
+        'availableBooks',
+        'totalBorrowings',
+        'activeBorrowings',
+        'overdueBorrowings',
+        'recentBorrowings'
     ));
 })->middleware(['auth', 'verified'])->name('dashboard');
 
@@ -41,26 +42,28 @@ Route::middleware('auth')->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
-    // Customer routes
-    Route::resource('customers', CustomerController::class);
+    // Library System Routes
 
-    // Account routes
-    Route::resource('accounts', AccountController::class);
+    // Book routes
+    Route::resource('books', BooksController::class);
 
-    // Transaction routes
-    Route::resource('transactions', TransactionController::class);
+    // Member routes
+    Route::resource('members', MembersController::class);
 
-    Route::post('/transactions/send-email', [TransactionController::class, 'sendTransaction'])
-    ->name('transactions.sendEmail');
+    // Borrowing routes
+    Route::resource('borrowings', BorrowingsController::class);
 
+    // Borrow book
+    Route::post('/borrowings/{book}/borrow', [BorrowingsController::class, 'borrowBook'])->name('borrowings.borrow');
 
-    // SOA routes
-    Route::get('/soa', [ManagementController::class, 'soaGeneration'])->name('soa.index');
-    // download individual SOA PDF
-    Route::get('/soa/{account}/download', [ManagementController::class, 'generateSOA'])->name('soa.download');
-    // email SOA for a single account
-    Route::get('/soa/{account}/email', [ManagementController::class, 'emailSOA'])->name('soa.email');
-    Route::get('/soa/generate-all', [ManagementController::class, 'generateAllSOAs'])->name('soa.generateAll');
+    // Return book
+    Route::post('/borrowings/{borrowing}/return', [BorrowingsController::class, 'returnBook'])->name('borrowings.return');
+
+    // Send due date reminder
+    Route::post('/borrowings/{borrowing}/send-reminder', [BorrowingsController::class, 'sendReminder'])->name('borrowings.sendReminder');
+
+    // Send overdue notice
+    Route::post('/borrowings/{borrowing}/send-overdue-notice', [BorrowingsController::class, 'sendOverdueNotice'])->name('borrowings.sendOverdueNotice');
 
     // Report routes
     Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');

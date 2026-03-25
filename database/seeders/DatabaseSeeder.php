@@ -31,9 +31,10 @@ class DatabaseSeeder extends Seeder
 
         // Seed customers, accounts, and transactions
         $this->call([
-            CustomerSeeder::class,
-            AccountSeeder::class,
-            TransactionSeeder::class,
+            MemberSeeder::class,
+            AuthorSeeder::class,
+            CategorySeeder::class,
+            BookSeeder::class,
         ]);
     }
 }

@@ -47,10 +47,10 @@ class User extends Authenticatable
     }
 
     /**
-     * Get the customer associated with the user.
+     * Get the member associated with the user.
      */
-    public function customer()
+    public function member()
     {
-        return $this->hasOne(Customer::class);
+        return $this->hasOne(Member::class);
     }
 }

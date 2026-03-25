@@ -2,24 +2,26 @@
 
 namespace App\Mail;
 
+use App\Models\Borrowing;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
-use App\Models\Account;
 
-class StatementOfAccountMail extends Mailable
+class BorrowingCreated extends Mailable
 {
     use Queueable, SerializesModels;
+
+    public $borrowing;
 
     /**
      * Create a new message instance.
      */
-    public function __construct(public Account $account)
+    public function __construct(Borrowing $borrowing)
     {
-        //
+        $this->borrowing = $borrowing;
     }
 
     /**
@@ -28,7 +30,7 @@ class StatementOfAccountMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Statement Of Account',
+            subject: 'Book Borrowing Confirmation - Library Management System',
         );
     }
 
@@ -38,7 +40,7 @@ class StatementOfAccountMail extends Mailable
     public function content(): Content
     {
         return new Content(
-            view: 'emails.soa',
+            view: 'emails.borrowing-created',
         );
     }
 
@@ -49,11 +51,6 @@ class StatementOfAccountMail extends Mailable
      */
     public function attachments(): array
     {
-        $pdf = \PDF::loadView('soa.pdf', ['account' => $this->account]);
-        
-        return [
-            \Illuminate\Mail\Mailables\Attachment::fromData(fn() => $pdf->output(), 'Statement_of_Account_' . $this->account->account_number . '.pdf')
-                ->withMime('application/pdf'),
-        ];
+        return [];
     }
 }
